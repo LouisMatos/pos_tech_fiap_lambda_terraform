@@ -20,12 +20,8 @@ variable "access_log_enabled" {
   type = bool
 }
 
-variable "alb_arn" {
-  type = string
-}
-
-variable "alb_dns_name" {
-  type = string
+variable "eks_routes_enabled" {
+  type = bool
 }
 
 variable "cluster_name" {

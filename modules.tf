@@ -34,8 +34,7 @@ module "gtw" {
   throttling_burst_limit = var.throttling_burst_limit
   access_log_enabled     = var.access_log_enabled
 
-  alb_arn      = var.alb_arn
-  alb_dns_name = var.alb_dns_name
-  cluster_name = "jlapp-cluster-${var.environment}"
+  eks_routes_enabled = var.eks_routes_enabled
+  cluster_name       = "jlapp-cluster-${var.environment}"
 
 }

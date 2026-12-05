@@ -110,14 +110,8 @@ variable "access_log_enabled" {
   description = "Access log do stage no CloudWatch (exige a role de logs na conta, stack account/ do pos_tech_fiap_terraform). false no LocalStack."
 }
 
-variable "alb_arn" {
-  type        = string
-  default     = ""
-  description = "ARN do ALB interno do EKS (criado pelo AWS Load Balancer Controller). Vazio = sem rotas /api/v1/*; o deploy dos servicos reaplica com o valor."
-}
-
-variable "alb_dns_name" {
-  type        = string
-  default     = ""
-  description = "DNS do ALB interno (Host das integracoes HTTP_PROXY). Acompanha alb_arn."
+variable "eks_routes_enabled" {
+  type        = bool
+  default     = false
+  description = "Cria as rotas /api/v1/* para o ALB interno do EKS (achado por tag). O ALB so existe depois do 1o deploy dos servicos: antes disso deixe false, senao o plan falha no data.aws_lb."
 }

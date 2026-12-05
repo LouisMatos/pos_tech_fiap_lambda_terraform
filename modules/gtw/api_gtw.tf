@@ -1,6 +1,6 @@
-# API Gateway REST: rotas da Lambda (/jwt, /cliente, /cliente/{cpf}) e, quando
-# var.alb_arn vem preenchido, as rotas dos servicos do EKS via VPC Link v2 para
-# o ALB interno. Modelo de acesso: docs/ai/specs/f2-auth-api-gateway.md (workspace).
+# API Gateway REST: rotas da Lambda (/jwt, /cliente, /cliente/{cpf}) e, com
+# var.eks_routes_enabled, as rotas dos servicos do EKS via VPC Link v2 para o
+# ALB interno. Modelo de acesso: docs/ai/specs/f2-auth-api-gateway.md (workspace).
 resource "aws_api_gateway_rest_api" "lambda_api_gtw" {
   name        = var.name_api_gtw
   description = var.description_name_api_gtw
@@ -108,7 +108,7 @@ resource "aws_api_gateway_authorizer" "jwt" {
 # --- Rotas dos servicos do EKS (VPC Link v2 -> ALB interno) -------------------
 
 locals {
-  eks_enabled = var.alb_arn != ""
+  eks_enabled = var.eks_routes_enabled
 
   # Recursos /api/v1/<svc> e quais tem filho {proxy+}
   eks_services = local.eks_enabled ? {
@@ -178,6 +178,18 @@ resource "aws_api_gateway_method" "eks" {
   request_parameters = each.value.proxy ? { "method.request.path.proxy" = true } : {}
 }
 
+# ALB do IngressGroup jlapp, criado pelo AWS Load Balancer Controller quando os
+# Ingress dos servicos sobem (tag elbv2.k8s.aws/cluster e padrao do LBC; Project
+# vem do IngressClassParams em pos_tech_fiap_terraform/k8s-bootstrap).
+data "aws_lb" "eks" {
+  count = local.eks_enabled ? 1 : 0
+
+  tags = {
+    "elbv2.k8s.aws/cluster" = var.cluster_name
+    Project                 = "jlapp"
+  }
+}
+
 data "aws_subnets" "private" {
   count = local.eks_enabled ? 1 : 0
 
@@ -227,10 +239,10 @@ resource "aws_api_gateway_integration" "eks" {
   http_method             = aws_api_gateway_method.eks[each.key].http_method
   type                    = "HTTP_PROXY"
   integration_http_method = each.value.method
-  uri                     = "http://${var.alb_dns_name}/api/v1/${each.value.svc}${each.value.proxy ? "/{proxy}" : ""}"
+  uri                     = "http://${data.aws_lb.eks[0].dns_name}/api/v1/${each.value.svc}${each.value.proxy ? "/{proxy}" : ""}"
   connection_type         = "VPC_LINK"
   connection_id           = aws_apigatewayv2_vpc_link.eks[0].id
-  integration_target      = var.alb_arn
+  integration_target      = data.aws_lb.eks[0].arn
 
   request_parameters = each.value.proxy ? { "integration.request.path.proxy" = "method.request.path.proxy" } : {}
 }
