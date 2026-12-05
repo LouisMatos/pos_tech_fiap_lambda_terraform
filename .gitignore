@@ -33,3 +33,6 @@ override.tf.json
 .terraformrc
 terraform.rc
 state/
+
+# Gerado pelo deploy dos serviços (ARN/DNS do ALB interno do EKS)
+*.auto.tfvars
