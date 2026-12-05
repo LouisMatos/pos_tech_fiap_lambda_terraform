@@ -18,11 +18,12 @@ resource "aws_lambda_function" "jlapp_lambda" {
   environment {
     variables = {
       DYNAMODB_TABLE_NAME = var.dynamodb_table_name
-      JWT_SECRET          = random_password.jwt_secret.result
+      # Valor lido do Secrets Manager no cold start; nao fica em texto puro na env
+      JWT_SECRET_ARN = aws_secretsmanager_secret.jwt.arn
     }
   }
 
-  depends_on = [aws_cloudwatch_log_group.lambda]
+  depends_on = [aws_cloudwatch_log_group.lambda, aws_secretsmanager_secret_version.jwt]
 }
 
 # Criado pelo Terraform para ter retencao e sumir no destroy (a Lambda criaria um sem expiracao).
@@ -35,4 +36,15 @@ resource "aws_cloudwatch_log_group" "lambda" {
 resource "random_password" "jwt_secret" {
   length  = 48
   special = false
+}
+
+resource "aws_secretsmanager_secret" "jwt" {
+  name = "jlapp-jwt-secret-${var.environment}"
+  # dev e efemero (destroy+redeploy com o mesmo nome); prod guarda 7 dias
+  recovery_window_in_days = var.environment == "prod" ? 7 : 0
+}
+
+resource "aws_secretsmanager_secret_version" "jwt" {
+  secret_id     = aws_secretsmanager_secret.jwt.id
+  secret_string = random_password.jwt_secret.result
 }

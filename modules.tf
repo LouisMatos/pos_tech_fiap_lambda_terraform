@@ -30,6 +30,12 @@ module "gtw" {
   path_lambda_pos_tech_cpf = var.path_lambda_pos_tech_cpf
   stage_name               = var.environment
 
+  throttling_rate_limit  = var.throttling_rate_limit
+  throttling_burst_limit = var.throttling_burst_limit
+  access_log_enabled     = var.access_log_enabled
+
+  alb_arn      = var.alb_arn
+  alb_dns_name = var.alb_dns_name
+  cluster_name = "jlapp-cluster-${var.environment}"
 
 }
-

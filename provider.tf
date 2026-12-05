@@ -16,11 +16,13 @@ provider "aws" {
   dynamic "endpoints" {
     for_each = var.localstack_enabled ? [1] : []
     content {
-      lambda     = "http://localhost:4566"
-      iam        = "http://localhost:4566"
-      apigateway = "http://localhost:4566"
-      sts        = "http://localhost:4566"
-      dynamodb   = "http://localhost:4566"
+      lambda         = "http://localhost:4566"
+      iam            = "http://localhost:4566"
+      apigateway     = "http://localhost:4566"
+      sts            = "http://localhost:4566"
+      dynamodb       = "http://localhost:4566"
+      secretsmanager = "http://localhost:4566"
+      logs           = "http://localhost:4566"
     }
   }
 }

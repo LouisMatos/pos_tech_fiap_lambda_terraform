@@ -18,6 +18,11 @@ data "aws_iam_policy_document" "lambda" {
 
     resources = ["${aws_cloudwatch_log_group.lambda.arn}:*"]
   }
+
+  statement {
+    actions   = ["secretsmanager:GetSecretValue"]
+    resources = [aws_secretsmanager_secret.jwt.arn]
+  }
 }
 
 data "aws_iam_policy_document" "dynamodb_access" {

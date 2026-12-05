@@ -7,3 +7,27 @@ variable "jlapp_lambda" {}
 variable "stage_name" {
   default = "dev"
 }
+
+variable "throttling_rate_limit" {
+  type = number
+}
+
+variable "throttling_burst_limit" {
+  type = number
+}
+
+variable "access_log_enabled" {
+  type = bool
+}
+
+variable "alb_arn" {
+  type = string
+}
+
+variable "alb_dns_name" {
+  type = string
+}
+
+variable "cluster_name" {
+  type = string
+}

@@ -2,6 +2,15 @@
 
 Terraform da Lambda `jlapp-lambda-cliente` (imagem de container via ECR) + API Gateway (`/jwt`, `/cliente`, `/cliente/{cpf}`).
 
+## Rotas dos serviços do EKS (F2)
+
+Com `alb_arn`/`alb_dns_name` preenchidos, o API Gateway também expõe `/api/v1/*` via VPC Link v2 para o ALB interno do EKS:
+- JWT do totem (authorizer = esta mesma Lambda) nas rotas de cliente;
+- API key de staff (`x-api-key`, `terraform output -raw staff_api_key`) nas administrativas;
+- webhook aberto no gateway, com HMAC validado no pagamento.
+
+Modelo completo em `docs/ai/specs/f2-auth-api-gateway.md` do workspace. O ALB só existe depois do deploy dos serviços, então o primeiro apply vai sem essas variáveis e o deploy dos serviços reaplica com elas.
+
 ## Ambientes
 
 3 ambientes (dev/hom/prod). `var.environment` também nomeia o stage do API Gateway (antes era sempre `prod` fixo). Ver `envs/`.

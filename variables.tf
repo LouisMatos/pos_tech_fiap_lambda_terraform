@@ -91,3 +91,33 @@ variable "path_lambda_pos_tech_cpf" {
   type        = string
   description = "Path of the Lambda"
 }
+
+variable "throttling_rate_limit" {
+  type        = number
+  default     = 20
+  description = "Requisicoes/s em regime no stage (acima disso, 429)"
+}
+
+variable "throttling_burst_limit" {
+  type        = number
+  default     = 40
+  description = "Pico de requisicoes simultaneas no stage"
+}
+
+variable "access_log_enabled" {
+  type        = bool
+  default     = true
+  description = "Access log do stage no CloudWatch (exige a role de logs na conta, stack account/ do pos_tech_fiap_terraform). false no LocalStack."
+}
+
+variable "alb_arn" {
+  type        = string
+  default     = ""
+  description = "ARN do ALB interno do EKS (criado pelo AWS Load Balancer Controller). Vazio = sem rotas /api/v1/*; o deploy dos servicos reaplica com o valor."
+}
+
+variable "alb_dns_name" {
+  type        = string
+  default     = ""
+  description = "DNS do ALB interno (Host das integracoes HTTP_PROXY). Acompanha alb_arn."
+}
