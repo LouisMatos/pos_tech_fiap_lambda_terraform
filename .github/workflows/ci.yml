@@ -285,7 +285,7 @@ jobs:
           if [ -z "$existing" ]; then
             gh pr create --repo "$GITHUB_REPOSITORY" --base master --head "$BRANCH" \
               --title "release: $BRANCH -> master" \
-              --body "Pacote validado: terraform plan contra prod ok. Apply manual disponivel via apply.yml apos o merge."
+              --body "Pacote validado: terraform plan contra prod ok. Apply manual, da maquina do operador (role de CI so faz plan)."
           else
             echo "PR #$existing ja aberto $BRANCH -> master, nada a fazer"
           fi
