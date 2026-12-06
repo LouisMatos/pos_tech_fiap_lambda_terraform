@@ -45,14 +45,15 @@ jobs:
     runs-on: ubuntu-latest
     services:
       localstack:
-        image: localstack/localstack:latest
+        # :latest exige auth token desde 23/03/2026; 4.12 é a Community fixada que a LocalStack indica
+        image: localstack/localstack:4.12
         ports: ["4566:4566"]
     steps:
       - uses: actions/checkout@v4
       - uses: hashicorp/setup-terraform@v3
       - run: terraform init
-      - run: terraform apply -var-file=envs/dev-local.tfvars -var="localstack_enabled=true" -auto-approve
-      - run: terraform destroy -var-file=envs/dev-local.tfvars -var="localstack_enabled=true" -auto-approve
+      # plan, não apply: a Lambda é imagem de container, recurso Pro no LocalStack
+      - run: terraform plan -var-file=envs/dev-local.tfvars -var="localstack_enabled=true"
 
   # PR-only plan-and-comment jobs so reviewers see the impact before merge.
   plan-hom-pr:
@@ -285,7 +286,7 @@ jobs:
           if [ -z "$existing" ]; then
             gh pr create --repo "$GITHUB_REPOSITORY" --base master --head "$BRANCH" \
               --title "release: $BRANCH -> master" \
-              --body "Pacote validado: terraform plan contra prod ok. Apply manual disponivel via apply.yml apos o merge."
+              --body "Pacote validado: terraform plan contra prod ok. Apply manual, da maquina do operador (role de CI so faz plan)."
           else
             echo "PR #$existing ja aberto $BRANCH -> master, nada a fazer"
           fi

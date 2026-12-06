@@ -6,3 +6,4 @@ dynamodb_table_name = "Customers-dev"
 imagem_name         = "jlapp-lambda:dev-local"
 memory_size         = 128
 timeout             = 60
+access_log_enabled  = false # LocalStack: sem role de logs da conta
