@@ -115,3 +115,9 @@ variable "eks_routes_enabled" {
   default     = false
   description = "Cria as rotas /api/v1/* para o ALB interno do EKS (achado por tag). O ALB so existe depois do 1o deploy dos servicos: antes disso deixe false, senao o plan falha no data.aws_lb."
 }
+
+variable "legado_enabled" {
+  type        = bool
+  default     = false
+  description = "Cria /legado/* para o monólito (namespace monolito). Só em ambientes onde ele roda (dev/prod)."
+}

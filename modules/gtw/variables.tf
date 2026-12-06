@@ -27,3 +27,7 @@ variable "eks_routes_enabled" {
 variable "cluster_name" {
   type = string
 }
+
+variable "legado_enabled" {
+  type = bool
+}
