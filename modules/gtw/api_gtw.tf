@@ -109,6 +109,9 @@ resource "aws_api_gateway_authorizer" "jwt" {
 
 locals {
   eks_enabled = var.eks_routes_enabled
+  # /legado/* só onde o monólito roda (dev/prod): sem ele, o Host não casa regra
+  # nenhuma por host e a requisição cairia nas rotas dos microsserviços.
+  legado_enabled = local.eks_enabled && var.legado_enabled
 
   # Recursos /api/v1/<svc> e quais tem filho {proxy+}
   eks_services = local.eks_enabled ? {
@@ -247,6 +250,50 @@ resource "aws_api_gateway_integration" "eks" {
   request_parameters = each.value.proxy ? { "integration.request.path.proxy" = "method.request.path.proxy" } : {}
 }
 
+# --- Monólito legado: /legado/* -> ALB com Host monolito.jlapp.internal ------
+# Mesmas rotas /api/v1/* dos microsserviços, então o ALB separa por host
+# (Ingress do namespace monolito). Só staff (API key): inclui o webhook antigo,
+# que não tem HMAC.
+
+resource "aws_api_gateway_resource" "legado" {
+  count       = local.legado_enabled ? 1 : 0
+  rest_api_id = aws_api_gateway_rest_api.lambda_api_gtw.id
+  parent_id   = aws_api_gateway_rest_api.lambda_api_gtw.root_resource_id
+  path_part   = "legado"
+}
+
+resource "aws_api_gateway_resource" "legado_proxy" {
+  count       = local.legado_enabled ? 1 : 0
+  rest_api_id = aws_api_gateway_rest_api.lambda_api_gtw.id
+  parent_id   = aws_api_gateway_resource.legado[0].id
+  path_part   = "{proxy+}"
+}
+
+resource "aws_api_gateway_method" "legado" {
+  count              = local.legado_enabled ? 1 : 0
+  rest_api_id        = aws_api_gateway_rest_api.lambda_api_gtw.id
+  resource_id        = aws_api_gateway_resource.legado_proxy[0].id
+  http_method        = "ANY"
+  authorization      = "NONE"
+  api_key_required   = true
+  request_parameters = { "method.request.path.proxy" = true }
+}
+
+resource "aws_api_gateway_integration" "legado" {
+  count                   = local.legado_enabled ? 1 : 0
+  rest_api_id             = aws_api_gateway_rest_api.lambda_api_gtw.id
+  resource_id             = aws_api_gateway_method.legado[0].resource_id
+  http_method             = aws_api_gateway_method.legado[0].http_method
+  type                    = "HTTP_PROXY"
+  integration_http_method = "ANY"
+  # Host do uri vira o header Host (regra por host no ALB); o destino real é o ALB
+  uri                = "http://monolito.jlapp.internal/api/v1/{proxy}"
+  connection_type    = "VPC_LINK"
+  connection_id      = aws_apigatewayv2_vpc_link.eks[0].id
+  integration_target = data.aws_lb.eks[0].arn
+  request_parameters = { "integration.request.path.proxy" = "method.request.path.proxy" }
+}
+
 # --- Deployment, stage, throttling, logs ------------------------------------
 
 resource "aws_api_gateway_deployment" "this" {
@@ -264,6 +311,8 @@ resource "aws_api_gateway_deployment" "this" {
       aws_api_gateway_authorizer.jwt,
       aws_api_gateway_method.eks,
       aws_api_gateway_integration.eks,
+      aws_api_gateway_method.legado,
+      aws_api_gateway_integration.legado,
     ]))
   }
 

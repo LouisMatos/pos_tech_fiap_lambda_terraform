@@ -35,6 +35,7 @@ module "gtw" {
   access_log_enabled     = var.access_log_enabled
 
   eks_routes_enabled = var.eks_routes_enabled
+  legado_enabled     = var.legado_enabled
   cluster_name       = "jlapp-cluster-${var.environment}"
 
 }

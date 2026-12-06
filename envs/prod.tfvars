@@ -7,3 +7,4 @@ timeout             = 10      # API Gateway REST corta em 29 s; 60 só segurava 
 lambda_arch         = "arm64" # imagem arm64 (runner ubuntu-24.04-arm), igual ao dev
 # true depois do 1º deploy dos serviços (o ALB interno precisa existir)
 eks_routes_enabled = false
+legado_enabled     = true # monólito roda neste ambiente (namespace monolito)
